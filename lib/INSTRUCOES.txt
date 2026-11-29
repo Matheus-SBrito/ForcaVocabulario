@@ -1,0 +1,4 @@
+Dependência necessária: XStream 1.4.19
+
+Coloque o arquivo xstream-1.4.19.jar nesta pasta.
+O projeto Eclipse referencia este caminho relativo em .classpath.
