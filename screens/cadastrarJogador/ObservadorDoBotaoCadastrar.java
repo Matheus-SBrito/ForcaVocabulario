@@ -5,6 +5,7 @@ import javax.swing.JOptionPane;
 import config.Central;
 import config.tabelas_base.Jogador;
 import screens.cadatrarNovo.CadastrarNovo;
+import config.Persistencia;
 
 public class ObservadorDoBotaoCadastrar implements ActionListener{
 	private CadastrarJogador telaAtual;
@@ -47,6 +48,7 @@ public class ObservadorDoBotaoCadastrar implements ActionListener{
 		}
 
 		central.registrarJogador(new Jogador(nome, email, senha));
+		new Persistencia().salvarCentral(central);
 		telaAtual.limparCampos();
 
 		new CadastrarNovo(telaAtual).setVisible(true);
