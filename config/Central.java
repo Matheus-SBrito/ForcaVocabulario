@@ -14,6 +14,17 @@ public class Central {
 	private static Central INSTANCIA;
 	
 	private Central() {}
+	
+
+	public ArrayList<Partida> copiaListaDePartidas() {
+			return new ArrayList<Partida>(partidas);
+	    }
+
+	public void registrarPartida(Partida partida) {
+		if (partida != null) {
+			partidas.add(partida);
+			}
+		}
 
 	// Usado pela persistência para colocar em uso a Central carregada do arquivo
 	public static void definirInstancia (Central central) {
@@ -136,7 +147,7 @@ public class Central {
 			setEmail(kwargs.getOrDefault("email", ""));
 			setNomeDeUsuario(kwargs.getOrDefault("nomeDeUsuario", ""));	
 		}
-		
+	
 		
 	}
 	
