@@ -6,9 +6,9 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="src" path=""/>
-	<classpathentry kind="lib" path="C:/Users/vkaua/Downloads/Bibliotecas XStream/xstream-1.4.19.jar"/>
-	<classpathentry kind="lib" path="C:/Users/vkaua/Downloads/Bibliotecas XStream/xstream-benchmark-1.4.19.jar"/>
-	<classpathentry kind="lib" path="C:/Users/vkaua/Downloads/Bibliotecas XStream/xstream-hibernate-1.4.19.jar"/>
-	<classpathentry kind="lib" path="C:/Users/vkaua/Downloads/Bibliotecas XStream/xstream-jmh-1.4.19.jar"/>
+	<classpathentry kind="lib" path="./bibliotecas_externas/xstream-1.4.19.jar"/>
+	<classpathentry kind="lib" path="./bibliotecas_externas/xstream-benchmark-1.4.19.jar"/>
+	<classpathentry kind="lib" path="./bibliotecas_externas/xstream-hibernate-1.4.19.jar"/>
+	<classpathentry kind="lib" path="./bibliotecas_externas/xstream-jmh-1.4.19.jar"/>
 	<classpathentry kind="output" path=""/>
 </classpath>
