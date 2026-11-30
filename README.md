@@ -48,14 +48,23 @@ Para facilitar o trabalho colaborativo e evitar conflitos durante o desenvolvime
 <img src="./documents/Fluxo de Telas.png" alt="Prótotipos das Telas">
 
 
-## Configuração da dependência XStream
+## Como executar em outro computador
 
-O projeto utiliza o XStream 1.4.19 para salvar e recuperar os dados em XML.
-O arquivo `.classpath` agora aponta para `lib/xstream-1.4.19.jar` (caminho relativo,
-sem depender do diretório pessoal de quem desenvolveu). Coloque nessa pasta o JAR
-`xstream-1.4.19.jar` antes de executar pelo Eclipse. O JAR não foi incluído neste
-pacote porque não estava presente no ZIP original e este ambiente não conseguiu
-baixá-lo.
+**Requisitos:** Java (JDK) 11 ou superior instalado (`java -version` e `javac -version` devem funcionar) e o arquivo `xstream-1.4.19.jar` dentro da pasta `lib/`
+([download](https://repo1.maven.org/maven2/com/thoughtworks/xstream/xstream/1.4.19/xstream-1.4.19.jar)). Nenhum outro JAR é necessário.
+
+**Pelo executável (recomendado):**
+1. Coloque o `xstream-1.4.19.jar` em `lib/`.
+2. Windows: dê dois cliques em `gerar_jar.bat`. Linux/macOS: `./gerar_jar.sh`. Isso gera o `Forca.jar`.
+3. Execute com `executar.bat` / `./executar.sh` (ou `java -jar Forca.jar`).
+Para repassar a alguém, envie a pasta com `Forca.jar` e a pasta `lib/` juntas.
+
+**Pelo Eclipse:** importe o projeto (File > Import > Existing Projects). O `.classpath` usa o caminho relativo `lib/xstream-1.4.19.jar`; basta o JAR estar nessa pasta.
+
+**Observações:**
+- Os dados ficam em `central.xml`, na pasta de onde o programa é executado. Cada computador tem o seu; para levar os dados, copie esse arquivo junto.
+- O e-mail de recuperação de senha só é enviado de verdade se existir `config_email.properties` (servidor SMTP); sem ele, o envio é simulado e registrado em `emails_enviados.log`.
+- A fonte Comic Sans MS pode não existir em macOS/Linux; o Java usa uma fonte alternativa (só muda a aparência).
 
 ## Correções aplicadas nesta revisão
 
@@ -65,3 +74,15 @@ baixá-lo.
 - O cadastro central rejeita usuários nulos ou sem nome/e-mail.
 - A atualização de usuário localiza o registro pelo e-mail e valida conflitos de nome.
 - O login trata contas com senha nula sem lançar `NullPointerException`.
+
+## Telas adicionadas (requisitos 12, 13, 14 e 15)
+
+- **Detalhar / Editar Jogador (ADM):** em *Listar Jogadores*, o administrador seleciona (ou dá duplo clique em) um jogador para editar login, e-mail e senha, ou inativar/reativar a conta. O login de uma conta inativa pode ser reutilizado em novo cadastro; partidas, histórico e ranques são preservados.
+- **Enviar Avisos (ADM):** título, mensagem e destinatário (todos ou um jogador), com histórico de envios, status e data de visualização.
+- **Meus Avisos (jogador):** lista os avisos destinados ao jogador; os não lidos aparecem como NOVO e o menu mostra a quantidade.
+- **Dashboard de Letras:** tabela e gráfico com a quantidade/taxa de palpites por letra e se estava presente ou ausente na palavra.
+- O botão "X" das telas internas volta ao menu (não encerra mais o programa).
+- **Relatório de Palavras (ADM):** palavras mais acertadas e mais erradas, com exportação em PDF (gerado com a API nativa do Java, sem biblioteca externa).
+- **Exportar Planilha (ADM):** gera `jogadores.xls` com login, e-mail, situação e pontos (solo, competitivo e total). Formato Excel 2003 XML, aberto pelo Excel e pelo LibreOffice.
+- A tela *Configurações*, que não tinha função, foi removida.
+- **Histórico de partidas (requisito 11):** o administrador vê todas as partidas e usa os filtros de data e de jogador; o jogador comum vê apenas o próprio histórico (sem o filtro por jogador).

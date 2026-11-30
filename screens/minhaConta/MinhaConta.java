@@ -29,7 +29,7 @@ public class MinhaConta extends JFrame {
     private void inicializarJanela() {
         setTitle("Jogo da Forca - Minha Conta");
         setSize(800, 600);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        UtilScreens.aoFecharVoltarAoMenu(this);
         setLocationRelativeTo(null);
         getContentPane().setBackground(UtilScreens.AMARELO_CLARO);
     }

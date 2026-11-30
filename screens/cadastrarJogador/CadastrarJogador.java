@@ -12,18 +12,28 @@ public class CadastrarJogador extends JFrame {
     private JTextField jtNomeUsu;
     private JTextField jtEmail;
     private JPasswordField jpSenha;
+    private final boolean voltarParaLogin;
 
     public CadastrarJogador() {
+        this(false);
+    }
+
+    public CadastrarJogador(boolean voltarParaLogin) {
+        this.voltarParaLogin = voltarParaLogin;
         inicializarJanela();
         criarComponentes();
         criarCamposTexto();
         criarBotoes();
     }
 
+    public boolean isVoltarParaLogin() {
+        return voltarParaLogin;
+    }
+
     private void inicializarJanela() {
-        setTitle("Jogo da Forca");
+        setTitle("Jogo da Forca - Cadastrar Jogador");
         setSize(500, 450);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        UtilScreens.aoFechar(this, () -> new ObservadorDoBotaoSair(this, voltarParaLogin).actionPerformed(null));
         setLocationRelativeTo(null);
         setLayout(null);
         setResizable(false);
@@ -51,7 +61,10 @@ public class CadastrarJogador extends JFrame {
         lbSenha.setBounds(50, 260, 130, 20);
         add(lbSenha);
 
-        ImageIcon forca = new ImageIcon(getClass().getResource("/images/forcaBonecoCompleto.png"));
+        java.net.URL urlImagem = getClass().getResource("/images/forcaBonecoCompleto.png");
+        ImageIcon forca = (urlImagem != null)
+            ? new ImageIcon(urlImagem)
+            : new ImageIcon("./images/forcaBonecoCompleto.png");
         Image redimensionada = forca.getImage().getScaledInstance(-1, 100, Image.SCALE_SMOOTH);
         JLabel lbForca = new JLabel(new ImageIcon(redimensionada));
         lbForca.setBounds(2, 2, 100, 100);
@@ -73,7 +86,7 @@ public class CadastrarJogador extends JFrame {
     }
 
     private void criarBotoes() {
-        btSair = new JButton("SAIR");
+        btSair = new JButton(voltarParaLogin ? "VOLTAR" : "SAIR");
         btSair.setBounds(50, 350, 130, 30);
         btSair.setOpaque(true);
         btSair.setBackground(Color.white);
@@ -88,7 +101,6 @@ public class CadastrarJogador extends JFrame {
         criarObservadores();
     }
 
-    
     public String getNomeUsuario() { return jtNomeUsu.getText().trim(); }
     public String getEmail() { return jtEmail.getText().trim(); }
     public String getSenha() { return new String(jpSenha.getPassword()).trim(); }
@@ -108,7 +120,7 @@ public class CadastrarJogador extends JFrame {
     }
 
     private void criarObservadores() {
-        btSair.addActionListener(new ObservadorDoBotaoSair(this));
+        btSair.addActionListener(new ObservadorDoBotaoSair(this, voltarParaLogin));
         btCadastrar.addActionListener(new ObservadorDoBotaoCadastrar(this));
     }
 }

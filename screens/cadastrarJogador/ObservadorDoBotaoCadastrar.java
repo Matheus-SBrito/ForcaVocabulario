@@ -1,13 +1,15 @@
 package screens.cadastrarJogador;
+
 import java.awt.event.*;
 import javax.swing.JOptionPane;
 
 import config.Central;
 import config.tabelas_base.Jogador;
 import screens.cadatrarNovo.CadastrarNovo;
+import screens.login.Login;
 import config.Persistencia;
 
-public class ObservadorDoBotaoCadastrar implements ActionListener{
+public class ObservadorDoBotaoCadastrar implements ActionListener {
 	private CadastrarJogador telaAtual;
 
     public ObservadorDoBotaoCadastrar(CadastrarJogador telaAtual) {
@@ -35,9 +37,14 @@ public class ObservadorDoBotaoCadastrar implements ActionListener{
 			return;
 		}
 
+		if (senha.length() < 4) {
+			aviso("A senha deve ter pelo menos 4 caracteres.");
+			return;
+		}
+
 		Central central = Central.obterInstancia();
 
-		if (central.recuperarJogadorPorNome(nome) != null) {
+		if (!central.loginDisponivel(nome)) {
 			aviso("Já existe um usuário com esse nome.");
 			return;
 		}
@@ -51,11 +58,21 @@ public class ObservadorDoBotaoCadastrar implements ActionListener{
 		new Persistencia().salvarCentral(central);
 		telaAtual.limparCampos();
 
-		new CadastrarNovo(telaAtual).setVisible(true);
+		if (telaAtual.isVoltarParaLogin()) {
+			JOptionPane.showMessageDialog(
+				telaAtual,
+				"Jogador cadastrado com sucesso! Faça login para entrar.",
+				"Cadastro Concluído",
+				JOptionPane.INFORMATION_MESSAGE
+			);
+			telaAtual.dispose();
+			Login.obterInstancia();
+		} else {
+			new CadastrarNovo(telaAtual).setVisible(true);
+		}
 	}
 
 	private void aviso(String mensagem) {
 		JOptionPane.showMessageDialog(telaAtual, mensagem, "Cadastro", JOptionPane.WARNING_MESSAGE);
 	}
-
 }

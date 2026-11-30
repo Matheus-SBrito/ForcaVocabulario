@@ -22,7 +22,7 @@ public abstract class TelaBase extends JFrame {
 		setSize(UtilScreens.LARGURA_PADRAO, UtilScreens.ALTURA_PADRAO);
 		getContentPane().setBackground(UtilScreens.AMARELO_CLARO);
 		setResizable(false);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		UtilScreens.aoFecharEncerrarJanela(this);
 		setLocationRelativeTo(null);
 	}
 

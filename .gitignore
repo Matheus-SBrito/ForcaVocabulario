@@ -15,10 +15,14 @@
 
 # Package Files #
 *.jar
+!lib/xstream-1.4.19.jar
 *.war
 *.nar
 *.ear
 *.zip
+build/
+Forca.jar
+central.xml.bak
 *.tar.gz
 *.rar
 

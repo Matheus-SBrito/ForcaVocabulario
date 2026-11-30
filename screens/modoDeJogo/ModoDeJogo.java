@@ -22,6 +22,7 @@ public class ModoDeJogo extends TelaBase {
 
 	public ModoDeJogo() {
 		super(); // janela, título e imagem da forca vêm da TelaBase
+		screens.UtilScreens.aoFecharVoltarAoMenu(this); // "X" volta ao menu, não encerra o programa
 		criarBotoes();
 		gerarObservadores();
 	}
