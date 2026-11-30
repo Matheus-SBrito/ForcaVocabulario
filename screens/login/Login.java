@@ -17,9 +17,12 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 
 import config.Central;
+import config.Persistencia;
 import config.tabelas_base.*;
 import screens.UtilScreens;
+import screens.cadastrarJogador.CadastrarJogador;
 import screens.menuInicial.MenuInicial;
+import screens.recuperarSenha.RecuperarSenha;
 import screens.telaInicial.TelaInicial;
 
 // Utilização do padrão Singleton
@@ -38,8 +41,22 @@ public class Login extends JFrame {
     }
 
     public static Login obterInstancia() {
-        if (INSTANCIA == null) INSTANCIA = new Login();
+        if (INSTANCIA == null) {
+            INSTANCIA = new Login();
+        } else {
+            INSTANCIA.limparCampos();
+            INSTANCIA.setVisible(true);
+        }
         return INSTANCIA;
+    }
+
+    private void limparCampos() {
+        if (inputUsername != null) {
+            inputUsername.setText("");
+        }
+        if (inputSenha != null) {
+            inputSenha.setText("");
+        }
     }
 
     /*
@@ -81,12 +98,24 @@ public class Login extends JFrame {
                 return;
             }
 
-            // Define o usuário que realizou o login
+            if (usuario.isInativo()) {
+                JOptionPane.showMessageDialog(
+                    Login.this,
+                    "Esta conta está inativa e não pode realizar login.",
+                    "Conta Inativa",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            // Define o usuário que realizou o login e atualiza a tela inicial do perfil
             Central.obterInstancia().setUsuarioLogado(usuario);
 
             inputSenha.setText("");
 
-            MenuInicial.obterInstancia().setVisible(true);
+            MenuInicial menu = MenuInicial.obterInstancia();
+            menu.atualizarParaUsuarioLogado();
+            menu.setVisible(true);
             dispose();
         }
     }
@@ -94,11 +123,26 @@ public class Login extends JFrame {
     private class ObservadorBtnCancelar implements ActionListener {
         @Override
         public void actionPerformed(ActionEvent e) {
-
-            inputSenha.setText("");
-            inputUsername.setText("");
-
+            limparCampos();
             new TelaInicial().setVisible(true);
+            dispose();
+        }
+    }
+
+    private class ObservadorBtnCadastrar implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            limparCampos();
+            new CadastrarJogador(true).setVisible(true);
+            dispose();
+        }
+    }
+
+    private class ObservadorBtnRecuperarSenha implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            limparCampos();
+            new RecuperarSenha().setVisible(true);
             dispose();
         }
     }
@@ -128,7 +172,8 @@ public class Login extends JFrame {
         setTitle("Login");
         setLayout(null);
         setSize(UtilScreens.LARGURA_PADRAO, UtilScreens.ALTURA_PADRAO);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        UtilScreens.aoFecharEncerrarJanela(this);
+        setResizable(false);
 
         getContentPane().setBackground(UtilScreens.AMARELO_CLARO);
         setLocationRelativeTo(null);
@@ -136,7 +181,6 @@ public class Login extends JFrame {
 
     private void iconeBonecoForca(int posicaoX, int posicaoY) {
 
-        // Carregamento da imagem
         java.net.URL urlImagem = getClass().getResource(
             "/images/forcaBonecoCompleto.png"
         );
@@ -145,7 +189,6 @@ public class Login extends JFrame {
             ? new ImageIcon(urlImagem)
             : new ImageIcon("./images/forcaBonecoCompleto.png");
 
-        // Redimensionamento da imagem
         int alturaImg = 380;
         int larguraImg = -1;
 
@@ -157,7 +200,6 @@ public class Login extends JFrame {
 
         ImageIcon imagemForca = new ImageIcon(ajusteImg);
 
-        // Posicionamento da imagem
         JLabel posicionamentoImg = new JLabel(
             imagemForca,
             SwingConstants.CENTER
@@ -173,13 +215,12 @@ public class Login extends JFrame {
         add(posicionamentoImg);
     }
 
-    // Configuração do Painel, Caixa do login
     private void painelCaixaLogin() {
 
         JPanel caixaLogin = new JPanel();
 
         caixaLogin.setLayout(null);
-        caixaLogin.setBounds(245, 150, 300, 300);
+        caixaLogin.setBounds(245, 145, 300, 345);
         caixaLogin.setBackground(UtilScreens.AREIA);
 
         caixaLogin.setBorder(
@@ -192,12 +233,6 @@ public class Login extends JFrame {
 
         add(caixaLogin);
     }
-
-    /*
-     * -------------------------------------
-     * Componentes visuais
-     * -------------------------------------
-     */
 
     private JLabel tituloCaixa() {
 
@@ -227,19 +262,18 @@ public class Login extends JFrame {
             BorderFactory.createLineBorder(UtilScreens.PRETO)
         );
 
-        fundoOrientacao.setBounds(3, 50, 294, 50);
+        fundoOrientacao.setBounds(3, 46, 294, 52);
 
         JLabel orientacaoLogin = new JLabel(
-            "<html>O campo 'username' aceita duas formas de entrada, " +
-            "pode ser utilizado tanto o 'email' cadastrado, quanto " +
-            "'nome de usuário' atual.</html>"
+            "<html>O campo 'username' aceita duas formas de entrada: " +
+            "o 'e-mail' cadastrado ou o 'nome de usuário'.</html>"
         );
 
         orientacaoLogin.setFont(
             new Font(Font.DIALOG, Font.ITALIC, 12)
         );
 
-        orientacaoLogin.setBounds(3, 0, 290, 50);
+        orientacaoLogin.setBounds(5, 0, 286, 52);
 
         fundoOrientacao.add(orientacaoLogin);
 
@@ -256,9 +290,8 @@ public class Login extends JFrame {
             BorderFactory.createLineBorder(UtilScreens.PRETO)
         );
 
-        margemInputs.setBounds(0, 110, 300, 190);
+        margemInputs.setBounds(0, 105, 300, 240);
 
-        // Campo de Nome do Usuário
         JLabel nomeUsuarioOuEmail = new JLabel(
             "Username/Email: ",
             SwingConstants.LEFT
@@ -268,60 +301,47 @@ public class Login extends JFrame {
             new Font(Font.DIALOG, Font.BOLD, 13)
         );
 
-        nomeUsuarioOuEmail.setBounds(10, 10, 200, 13);
+        nomeUsuarioOuEmail.setBounds(10, 10, 200, 15);
 
         inputUsername = new JTextField();
+        inputUsername.setFont(new Font(Font.DIALOG_INPUT, Font.PLAIN, 12));
+        inputUsername.setBounds(10, 30, 280, 22);
 
-        inputUsername.setFont(
-            new Font(Font.DIALOG_INPUT, Font.PLAIN, 12)
-        );
-
-        inputUsername.setBounds(10, 30, 280, 20);
-
-        // Campo de Senha
         JLabel senha = new JLabel(
             "Senha: ",
             SwingConstants.LEFT
         );
 
         senha.setFont(new Font(Font.DIALOG, Font.BOLD, 13));
-        senha.setBounds(10, 60, 100, 15);
+        senha.setBounds(10, 62, 100, 15);
 
         inputSenha = new JPasswordField();
+        inputSenha.setFont(new Font(Font.DIALOG_INPUT, Font.PLAIN, 12));
+        inputSenha.setBounds(10, 82, 280, 22);
 
-        inputSenha.setFont(
-            new Font(Font.DIALOG_INPUT, Font.PLAIN, 12)
-        );
-
-        inputSenha.setBounds(10, 80, 280, 20);
-
-        // Botão Entrar
         JButton botaoEntrar = new JButton("Entrar");
-
-        botaoEntrar.setFont(
-            new Font(Font.DIALOG, Font.PLAIN, 15)
-        );
-
+        botaoEntrar.setFont(new Font(Font.DIALOG, Font.PLAIN, 14));
         botaoEntrar.setBackground(Color.WHITE);
-        botaoEntrar.setBounds(20, 140, 100, 20);
+        botaoEntrar.setBounds(20, 122, 105, 26);
+        botaoEntrar.addActionListener(new ObservadorBtnEntrar());
 
-        botaoEntrar.addActionListener(
-            new ObservadorBtnEntrar()
-        );
-
-        // Botão Cancelar
         JButton botaoCancelar = new JButton("Cancelar");
-
-        botaoCancelar.setFont(
-            new Font(Font.DIALOG, Font.PLAIN, 15)
-        );
-
+        botaoCancelar.setFont(new Font(Font.DIALOG, Font.PLAIN, 14));
         botaoCancelar.setBackground(Color.WHITE);
-        botaoCancelar.setBounds(180, 140, 100, 20);
+        botaoCancelar.setBounds(175, 122, 105, 26);
+        botaoCancelar.addActionListener(new ObservadorBtnCancelar());
 
-        botaoCancelar.addActionListener(
-            new ObservadorBtnCancelar()
-        );
+        JButton botaoCadastrar = new JButton("Cadastrar novo jogador");
+        botaoCadastrar.setFont(new Font(Font.DIALOG, Font.PLAIN, 12));
+        botaoCadastrar.setBackground(Color.WHITE);
+        botaoCadastrar.setBounds(20, 162, 260, 26);
+        botaoCadastrar.addActionListener(new ObservadorBtnCadastrar());
+
+        JButton botaoRecuperarSenha = new JButton("Esqueci minha senha");
+        botaoRecuperarSenha.setFont(new Font(Font.DIALOG, Font.PLAIN, 12));
+        botaoRecuperarSenha.setBackground(Color.WHITE);
+        botaoRecuperarSenha.setBounds(20, 198, 260, 26);
+        botaoRecuperarSenha.addActionListener(new ObservadorBtnRecuperarSenha());
 
         margemInputs.add(nomeUsuarioOuEmail);
         margemInputs.add(inputUsername);
@@ -329,12 +349,15 @@ public class Login extends JFrame {
         margemInputs.add(inputSenha);
         margemInputs.add(botaoEntrar);
         margemInputs.add(botaoCancelar);
+        margemInputs.add(botaoCadastrar);
+        margemInputs.add(botaoRecuperarSenha);
 
         return margemInputs;
     }
 
     // Teste e Visualização da Tela Individualmente
     public static void main(String[] args) {
-        Login login = Login.obterInstancia();
+        new Persistencia().recuperarCentral();
+        Login.obterInstancia();
     }
 }

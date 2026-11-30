@@ -1,0 +1,142 @@
+<config.Central>
+  <jogadores>
+    <config.tabelas__base.Administrador>
+      <nomeDeUsuario>HMV administracoes</nomeDeUsuario>
+      <email>AdmLegal@gmail.com</email>
+      <senha>MaiorSenhaDaHistoria</senha>
+      <ativo>true</ativo>
+    </config.tabelas__base.Administrador>
+    <config.tabelas__base.Jogador>
+      <nomeDeUsuario>Matheus</nomeDeUsuario>
+      <email>teteu@gmail.com</email>
+      <senha>senhaSuperForte</senha>
+      <ativo>true</ativo>
+    </config.tabelas__base.Jogador>
+  </jogadores>
+  <partidas>
+    <config.tabelas__base.Partida>
+      <jogadores>
+        <config.tabelas__base.Administrador reference="../../../../jogadores/config.tabelas__base.Administrador"/>
+      </jogadores>
+      <palavra>PALAVRA</palavra>
+      <palavrasUtilizadas>
+        <string>PALAVRA</string>
+      </palavrasUtilizadas>
+      <nivelDificuldade>1</nivelDificuldade>
+      <dica>tem letras</dica>
+      <letrasTentadas>
+        <char>B</char>
+        <char>C</char>
+        <char>A</char>
+        <char>P</char>
+        <char>I</char>
+        <char>L</char>
+        <char>V</char>
+        <char>R</char>
+      </letrasTentadas>
+      <palpites>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>B</letra>
+          <presenteNaPalavra>false</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:32.463324</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>C</letra>
+          <presenteNaPalavra>false</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:36.300207</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>A</letra>
+          <presenteNaPalavra>true</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:38.4691104</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>P</letra>
+          <presenteNaPalavra>true</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:40.4138514</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>I</letra>
+          <presenteNaPalavra>false</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:41.6068309</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>L</letra>
+          <presenteNaPalavra>true</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:42.9726735</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>V</letra>
+          <presenteNaPalavra>true</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:44.5248417</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+        <config.tabelas__base.Partida_-Palpite>
+          <jogadorIdentificador>admlegal@gmail.com</jogadorIdentificador>
+          <jogadorNome>HMV administracoes</jogadorNome>
+          <letra>R</letra>
+          <presenteNaPalavra>true</presenteNaPalavra>
+          <dataHora>2026-11-29T21:52:46.8385268</dataHora>
+        </config.tabelas__base.Partida_-Palpite>
+      </palpites>
+      <logs>
+        <string>Partida solo iniciada por HMV administracoes | Dificuldade: Médio | Palavra: PALAVRA</string>
+        <string>HMV administracoes errou a letra &apos;B&apos; (1/6).</string>
+        <string>HMV administracoes errou a letra &apos;C&apos; (2/6).</string>
+        <string>HMV administracoes acertou a letra &apos;A&apos;.</string>
+        <string>HMV administracoes acertou a letra &apos;P&apos;.</string>
+        <string>HMV administracoes errou a letra &apos;I&apos; (3/6).</string>
+        <string>HMV administracoes acertou a letra &apos;L&apos;.</string>
+        <string>HMV administracoes acertou a letra &apos;V&apos;.</string>
+        <string>HMV administracoes acertou a letra &apos;R&apos;.</string>
+        <string>Vitória! Pontuação final: 325</string>
+      </logs>
+      <pontosPorJogador class="linked-hash-map">
+        <entry>
+          <string>admlegal@gmail.com</string>
+          <int>325</int>
+        </entry>
+      </pontosPorJogador>
+      <pontosCompetitivosPorJogador class="linked-hash-map"/>
+      <subPartidas/>
+      <erros>3</erros>
+      <maxErros>6</maxErros>
+      <pontos>325</pontos>
+      <vitoria>true</vitoria>
+      <empate>false</empate>
+      <finalizada>true</finalizada>
+      <vencedorNome>HMV administracoes</vencedorNome>
+      <dataHora>2026-11-29T21:52:26.2245865</dataHora>
+      <modoDeJogo>Solo</modoDeJogo>
+    </config.tabelas__base.Partida>
+  </partidas>
+  <vocabulos>
+    <config.tabelas__base.Vocabulo>
+      <palavra>PALAVRA</palavra>
+      <nivelDificuldade>1</nivelDificuldade>
+      <dica>tem letras</dica>
+    </config.tabelas__base.Vocabulo>
+  </vocabulos>
+  <avisos/>
+  <palavrasVistasPorJogador class="linked-hash-map">
+    <entry>
+      <string>admlegal@gmail.com</string>
+      <list>
+        <string>PALAVRA</string>
+      </list>
+    </entry>
+  </palavrasVistasPorJogador>
+</config.Central>

@@ -14,10 +14,18 @@
 .mtj.tmp/
 
 # Package Files #
+<<<<<<< HEAD
+=======
+*.jar
+!lib/xstream-1.4.19.jar
+>>>>>>> branch 'main' of https://github.com/Matheus-SBrito/ForcaVocabulario.git
 *.war
 *.nar
 *.ear
 *.zip
+build/
+Forca.jar
+central.xml.bak
 *.tar.gz
 *.rar
 

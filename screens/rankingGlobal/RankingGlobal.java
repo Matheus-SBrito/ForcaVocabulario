@@ -1,17 +1,14 @@
 package screens.rankingGlobal;
+
+import screens.UtilScreens;
 import config.Central;
-import config.Persistencia;
-import config.tabelas_base.Partida;
-import config.tabelas_base.Usuario;
+import config.RankingService;
+import config.RankingService.LinhaRanking;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public class RankingGlobal extends JFrame {
     private JButton btnSair;
@@ -27,92 +24,50 @@ public class RankingGlobal extends JFrame {
     }
 
     private void inicializarJanela() {
-        setTitle("Jogo da Forca - Ranking");
-        setSize(950, 600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setTitle("Jogo da Forca - Rankings (Solo e Competitivo)");
+        setSize(980, 620);
+        UtilScreens.aoFecharVoltarAoMenu(this);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(254, 248, 205));
     }
 
-    private List<Partida> carregarPartidas() {
-        Persistencia persistencia = new Persistencia();
-        Central central = persistencia.recuperarCentral();
-        if (central != null) {
-            return central.copiaListaDePartidas();
+    private Object[][] converterLinhas(List<LinhaRanking> linhas) {
+        Object[][] dados = new Object[linhas.size()][4];
+        for (int i = 0; i < linhas.size(); i++) {
+            LinhaRanking l = linhas.get(i);
+            dados[i][0] = l.getPosicao() + "º";
+            dados[i][1] = l.getNome();
+            dados[i][2] = l.isAtivo() ? "Ativa" : "Inativa";
+            dados[i][3] = l.getPontos();
         }
-        return new ArrayList<>();
-    }
-
-    private Object[][] calcularDadosRanking(List<Partida> partidas, LocalDateTime limiteInicial) {
-        Map<String, Integer> pontuacaoPorJogador = new LinkedHashMap<>();
-
-        if (partidas != null) {
-            for (Partida partida : partidas) {
-                if (partida == null) {
-                    continue;
-                }
-
-                LocalDateTime dataHora = partida.getDataHora();
-                if (limiteInicial != null && (dataHora == null || dataHora.isBefore(limiteInicial))) {
-                    continue;
-                }
-
-                Usuario jogador = partida.getJogador();
-                if (jogador == null || jogador.getNomeDeUsuario() == null || jogador.getNomeDeUsuario().isBlank()) {
-                    continue;
-                }
-
-                String nome = jogador.getNomeDeUsuario();
-                int pontosAtuais = pontuacaoPorJogador.getOrDefault(nome, 0);
-                pontuacaoPorJogador.put(nome, pontosAtuais + partida.getPontos());
-            }
-        }
-
-        List<Map.Entry<String, Integer>> ordenado =
-                new ArrayList<>(pontuacaoPorJogador.entrySet());
-
-        ordenado.sort(
-            Map.Entry.<String, Integer>comparingByValue(
-                Comparator.reverseOrder())
-                    .thenComparing(Map.Entry::getKey)
-        );
-
-        Object[][] dados = new Object[ordenado.size()][2];
-
-        for (int i = 0; i < ordenado.size(); i++) {
-            dados[i][0] = ordenado.get(i).getKey();
-            dados[i][1] = ordenado.get(i).getValue();
-        }
-
         return dados;
     }
+
     private void criarComponentes() {
         JPanel painelTopo = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         painelTopo.setBackground(new Color(245, 240, 210));
-        painelTopo.add(new JLabel("Jogo da Forca"));
+        painelTopo.add(new JLabel("Jogo da Forca - Rankings Oficiais"));
         add(painelTopo, BorderLayout.NORTH);
 
         JPanel painelCentro = new JPanel(new BorderLayout(10, 15));
         painelCentro.setOpaque(false);
         painelCentro.setBorder(BorderFactory.createEmptyBorder(15, 25, 10, 25));
 
-        JLabel lblTitulo = new JLabel("Ranking", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("Comic Sans MS", Font.BOLD, 28));
+        JLabel lblTitulo = new JLabel("Rankings: Solo e Competitivo", SwingConstants.CENTER);
+        lblTitulo.setFont(new Font("Comic Sans MS", Font.BOLD, 26));
         painelCentro.add(lblTitulo, BorderLayout.NORTH);
 
-        List<Partida> partidas = carregarPartidas();
-        LocalDateTime agora = LocalDateTime.now();
+        Central central = Central.obterInstancia();
+        List<LinhaRanking> solo = RankingService.calcularRankingSolo(central);
+        List<LinhaRanking> competitivo = RankingService.calcularRankingCompetitivo(central);
 
         JPanel painelTabelas = new JPanel(new GridLayout(1, 2, 25, 0));
         painelTabelas.setOpaque(false);
 
-        String[] colunas = {"JOGADOR", "PONTOS"};
-        Object[][] dadosSemanal = calcularDadosRanking(partidas, agora.minusDays(7));
-        Object[][] dadosMensal = calcularDadosRanking(partidas, agora.minusDays(30));
-
-        painelTabelas.add(criarBlocoTabela("Semanal", colunas, dadosSemanal));
-        painelTabelas.add(criarBlocoTabela("Mensal", colunas, dadosMensal));
+        String[] colunas = {"POSIÇÃO", "JOGADOR", "CONTA", "PONTOS"};
+        painelTabelas.add(criarBlocoTabela("Ranking Solo (Soma das Partidas)", colunas, converterLinhas(solo)));
+        painelTabelas.add(criarBlocoTabela("Ranking Competitivo (3 vitória / 1 empate)", colunas, converterLinhas(competitivo)));
 
         painelCentro.add(painelTabelas, BorderLayout.CENTER);
         add(painelCentro, BorderLayout.CENTER);
@@ -120,8 +75,8 @@ public class RankingGlobal extends JFrame {
         JPanel painelInferior = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 15));
         painelInferior.setOpaque(false);
 
-        btnSair = new JButton("Sair");
-        btnSair.setPreferredSize(new Dimension(150, 38));
+        btnSair = new JButton("Voltar ao Menu");
+        btnSair.setPreferredSize(new Dimension(160, 38));
         painelInferior.add(btnSair);
 
         add(painelInferior, BorderLayout.SOUTH);
@@ -132,7 +87,7 @@ public class RankingGlobal extends JFrame {
         bloco.setOpaque(false);
 
         JLabel lblSubtitulo = new JLabel(titulo, SwingConstants.CENTER);
-        lblSubtitulo.setFont(new Font("Comic Sans MS", Font.BOLD, 20));
+        lblSubtitulo.setFont(new Font("Comic Sans MS", Font.BOLD, 16));
         bloco.add(lblSubtitulo, BorderLayout.NORTH);
 
         DefaultTableModel modelo = new DefaultTableModel(dados, colunas) {
@@ -143,7 +98,7 @@ public class RankingGlobal extends JFrame {
         };
 
         JTable tabela = new JTable(modelo);
-        tabela.setRowHeight(28);
+        tabela.setRowHeight(26);
         tabela.setBackground(new Color(250, 240, 190));
 
         JScrollPane scrollPane = new JScrollPane(tabela);

@@ -1,12 +1,20 @@
 package config;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
+import config.tabelas_base.Aviso;
 import config.tabelas_base.Usuario;
 import config.tabelas_base.Partida;
+import config.tabelas_base.Vocabulo;
 
 public class Central {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private transient Usuario usuarioLogado;
 
@@ -16,9 +24,37 @@ public class Central {
     private ArrayList<Partida> partidas =
         new ArrayList<Partida>();
 
+    private ArrayList<Vocabulo> vocabulos =
+        new ArrayList<Vocabulo>();
+
+    private ArrayList<Aviso> avisos =
+        new ArrayList<Aviso>();
+
+    private Map<String, ArrayList<String>> palavrasVistasPorJogador =
+        new LinkedHashMap<String, ArrayList<String>>();
+
     private static Central INSTANCIA;
 
     private Central() {}
+
+    private Object readResolve() {
+        if (jogadores == null) {
+            jogadores = new ArrayList<Usuario>();
+        }
+        if (partidas == null) {
+            partidas = new ArrayList<Partida>();
+        }
+        if (vocabulos == null) {
+            vocabulos = new ArrayList<Vocabulo>();
+        }
+        if (avisos == null) {
+            avisos = new ArrayList<Aviso>();
+        }
+        if (palavrasVistasPorJogador == null) {
+            palavrasVistasPorJogador = new LinkedHashMap<String, ArrayList<String>>();
+        }
+        return this;
+    }
 
     public Usuario getUsuarioLogado() {
         return usuarioLogado;
@@ -42,6 +78,175 @@ public class Central {
 
     public void setPartidas(ArrayList<Partida> partidas) {
         this.partidas = partidas;
+    }
+
+    public ArrayList<Vocabulo> getVocabulos() {
+        if (vocabulos == null) {
+            vocabulos = new ArrayList<Vocabulo>();
+        }
+        return vocabulos;
+    }
+
+    public void setVocabulos(ArrayList<Vocabulo> vocabulos) {
+        this.vocabulos = (vocabulos == null) ? new ArrayList<Vocabulo>() : vocabulos;
+    }
+
+    public ArrayList<Vocabulo> copiaListaDeVocabulos() {
+        return new ArrayList<Vocabulo>(getVocabulos());
+    }
+
+    public Vocabulo buscarVocabulo(String palavra) {
+        String alvo = Vocabulo.normalizarPalavra(palavra);
+        if (alvo.isEmpty()) {
+            return null;
+        }
+        for (Vocabulo v : getVocabulos()) {
+            if (v != null && alvo.equalsIgnoreCase(Vocabulo.normalizarPalavra(v.getPalavra()))) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    public boolean adicionarVocabulo(Vocabulo vocabulo) {
+        if (vocabulo == null || vocabulo.getPalavra() == null || vocabulo.getPalavra().trim().isEmpty()) {
+            return false;
+        }
+        if (buscarVocabulo(vocabulo.getPalavra()) != null) {
+            return false;
+        }
+        getVocabulos().add(vocabulo);
+        return true;
+    }
+
+    public boolean removerVocabulo(String palavra) {
+        Vocabulo encontrado = buscarVocabulo(palavra);
+        if (encontrado == null) {
+            return false;
+        }
+        return getVocabulos().remove(encontrado);
+    }
+
+    public boolean temUsuariosCadastrados() {
+        return jogadores != null && !jogadores.isEmpty();
+    }
+
+    public ArrayList<Aviso> getAvisos() {
+        if (avisos == null) {
+            avisos = new ArrayList<Aviso>();
+        }
+        return avisos;
+    }
+
+    public ArrayList<Aviso> copiaListaDeAvisos() {
+        return new ArrayList<Aviso>(getAvisos());
+    }
+
+    public void adicionarAviso(Aviso aviso) {
+        if (aviso != null) {
+            getAvisos().add(aviso);
+        }
+    }
+
+    public Map<String, ArrayList<String>> getPalavrasVistasPorJogador() {
+        if (palavrasVistasPorJogador == null) {
+            palavrasVistasPorJogador = new LinkedHashMap<String, ArrayList<String>>();
+        }
+        return palavrasVistasPorJogador;
+    }
+
+    private String chavePalavrasJogador(Usuario usuario) {
+        if (usuario == null) {
+            return null;
+        }
+        if (usuario.getEmail() != null && !usuario.getEmail().trim().isEmpty()) {
+            return usuario.getEmail().trim().toLowerCase(Locale.ROOT);
+        }
+        if (usuario.getNomeDeUsuario() != null && !usuario.getNomeDeUsuario().trim().isEmpty()) {
+            return usuario.getNomeDeUsuario().trim().toLowerCase(Locale.ROOT);
+        }
+        return null;
+    }
+
+    public boolean jaViuPalavra(Usuario usuario, String palavra) {
+        String chave = chavePalavrasJogador(usuario);
+        String normalizada = Vocabulo.normalizarPalavra(palavra);
+        if (chave == null || normalizada.isEmpty()) {
+            return false;
+        }
+        List<String> vistas = getPalavrasVistasPorJogador().get(chave);
+        return vistas != null && vistas.contains(normalizada);
+    }
+
+    public void registrarPalavraVista(Usuario usuario, String palavra) {
+        String chave = chavePalavrasJogador(usuario);
+        String normalizada = Vocabulo.normalizarPalavra(palavra);
+        if (chave == null || normalizada.isEmpty()) {
+            return;
+        }
+        ArrayList<String> vistas = getPalavrasVistasPorJogador()
+            .computeIfAbsent(chave, k -> new ArrayList<String>());
+        if (!vistas.contains(normalizada)) {
+            vistas.add(normalizada);
+        }
+    }
+
+    public Vocabulo sortearVocabuloSolo(int nivelDificuldade, Usuario jogador) {
+        List<Vocabulo> candidatas = new ArrayList<Vocabulo>();
+        for (Vocabulo v : getVocabulos()) {
+            if (v == null || v.getNivelDificuldade() != nivelDificuldade) {
+                continue;
+            }
+            if (!jaViuPalavra(jogador, v.getPalavra())) {
+                candidatas.add(v);
+            }
+        }
+        if (candidatas.isEmpty()) {
+            return null;
+        }
+        return candidatas.get(RANDOM.nextInt(candidatas.size()));
+    }
+
+    public List<Vocabulo> sortearVocabulosCompetitivo(int nivelDificuldade, Usuario jogador1, Usuario jogador2) {
+        Map<Integer, List<Vocabulo>> porTamanho = new LinkedHashMap<Integer, List<Vocabulo>>();
+
+        for (Vocabulo v : getVocabulos()) {
+            if (v == null || v.getNivelDificuldade() != nivelDificuldade) {
+                continue;
+            }
+            if (jaViuPalavra(jogador1, v.getPalavra()) || jaViuPalavra(jogador2, v.getPalavra())) {
+                continue;
+            }
+            int tamanho = Vocabulo.normalizarPalavra(v.getPalavra()).length();
+            if (tamanho <= 0) {
+                continue;
+            }
+            porTamanho.computeIfAbsent(tamanho, k -> new ArrayList<Vocabulo>()).add(v);
+        }
+
+        List<List<Vocabulo>> gruposValidos = new ArrayList<List<Vocabulo>>();
+        for (List<Vocabulo> grupo : porTamanho.values()) {
+            if (grupo.size() >= 2) {
+                gruposValidos.add(grupo);
+            }
+        }
+
+        if (gruposValidos.isEmpty()) {
+            return null;
+        }
+
+        List<Vocabulo> grupoEscolhido = gruposValidos.get(RANDOM.nextInt(gruposValidos.size()));
+        int idx1 = RANDOM.nextInt(grupoEscolhido.size());
+        Vocabulo p1 = grupoEscolhido.get(idx1);
+
+        List<Vocabulo> restantes = new ArrayList<Vocabulo>(grupoEscolhido);
+        restantes.remove(idx1);
+        Vocabulo p2 = restantes.get(RANDOM.nextInt(restantes.size()));
+
+        List<Vocabulo> par = new ArrayList<Vocabulo>(2);
+        par.add(p1);
+        par.add(p2);
+        return par;
     }
 
     public static Central getINSTANCIA() {
@@ -121,17 +326,40 @@ public class Central {
             return null;
         }
 
-        SearchUsuarioUnique pesquisa = new SearchUsuarioUnique(
-            Map.of("nomeDeUsuario", nomeDeUsuario)
-        );
+        // Prefere a conta ativa: o login de uma conta inativada pode ser
+        // reutilizado em um novo cadastro (requisito 12).
+        String procurado = nomeDeUsuario.trim();
+        Usuario contaInativa = null;
 
-        if (usuarioJaCadastrado(pesquisa)) {
-            return jogadores.get(
-                jogadores.indexOf(pesquisa)
-            );
+        for (Usuario atual : jogadores) {
+            if (atual == null || atual.getNomeDeUsuario() == null
+                    || !procurado.equalsIgnoreCase(atual.getNomeDeUsuario().trim())) {
+                continue;
+            }
+            if (atual.isAtivo()) {
+                return atual;
+            }
+            if (contaInativa == null) {
+                contaInativa = atual;
+            }
         }
 
-        return null;
+        return contaInativa;
+    }
+
+    // Um login está disponível quando nenhuma conta ATIVA o utiliza.
+    public boolean loginDisponivel(String nomeDeUsuario) {
+        if (nomeDeUsuario == null || nomeDeUsuario.trim().isEmpty()) {
+            return false;
+        }
+        String procurado = nomeDeUsuario.trim();
+        for (Usuario atual : jogadores) {
+            if (atual != null && atual.isAtivo() && atual.getNomeDeUsuario() != null
+                    && procurado.equalsIgnoreCase(atual.getNomeDeUsuario().trim())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public Usuario recuperarJogadorPorEmail(String email) {
@@ -165,9 +393,20 @@ public class Central {
             return;
         }
 
-        if (!usuarioJaCadastrado(obj)) {
-            jogadores.add(obj);
+        // E-mail é sempre único; o login só conflita com contas ativas.
+        for (Usuario atual : jogadores) {
+            if (atual == null) {
+                continue;
+            }
+            boolean mesmoEmail = atual.getEmail() != null
+                && atual.getEmail().trim().equalsIgnoreCase(obj.getEmail().trim());
+            boolean mesmoLogin = atual.isAtivo() && atual.getNomeDeUsuario() != null
+                && atual.getNomeDeUsuario().trim().equalsIgnoreCase(obj.getNomeDeUsuario().trim());
+            if (mesmoEmail || mesmoLogin) {
+                return;
+            }
         }
+        jogadores.add(obj);
     }
 
     // Update
@@ -211,7 +450,7 @@ public class Central {
 
             Usuario outro = jogadores.get(i);
 
-            if (outro != null
+            if (outro != null && outro.isAtivo()
                     && obj.getNomeDeUsuario().equalsIgnoreCase(
                         outro.getNomeDeUsuario()
                     )) {
